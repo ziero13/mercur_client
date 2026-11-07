@@ -13,6 +13,7 @@ export 'seller.dart';
 export 'seller_details.dart';
 export 'seller_member.dart';
 export 'seller_product.dart';
+export 'admin_product.dart';
 export 'seller_order.dart';
 export 'seller_payment.dart';
 export 'seller_stock.dart';

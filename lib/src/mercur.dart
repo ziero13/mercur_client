@@ -59,6 +59,10 @@ class Mercur {
         baseUrl: configuration.baseUrl,
         connectTimeout: configuration.connectTimeout,
         receiveTimeout: configuration.receiveTimeout,
+        // Listes à 1 élément sinon collapsées en scalaire (`status=x`),
+        // rejeté par les validateurs Medusa (400). `status[]=x` vérifié
+        // en live (200) — comme `status[0]=x` et `status=x&status=y`.
+        listFormat: ListFormat.multiCompatible,
         headers: const {'Content-Type': 'application/json'},
       ),
     );
