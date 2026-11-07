@@ -21,6 +21,7 @@ class AdminListProductsParams extends PaginationParams {
     this.categoryId,
     this.tagId,
     this.salesChannelId,
+    this.priceListId,
   });
 
   final List<String>? id;
@@ -32,6 +33,9 @@ class AdminListProductsParams extends PaginationParams {
   final List<String>? categoryId;
   final List<String>? tagId;
   final List<String>? salesChannelId;
+
+  /// `price_list_id` — filtre standard du validateur admin.
+  final List<String>? priceListId;
 
   @override
   Map<String, dynamic> toQuery() {
@@ -50,6 +54,8 @@ class AdminListProductsParams extends PaginationParams {
       if (tagId != null && tagId!.isNotEmpty) 'tag_id': tagId!.join(','),
       if (salesChannelId != null && salesChannelId!.isNotEmpty)
         'sales_channel_id': salesChannelId!.join(','),
+      if (priceListId != null && priceListId!.isNotEmpty)
+        'price_list_id': priceListId!.join(','),
     };
   }
 }

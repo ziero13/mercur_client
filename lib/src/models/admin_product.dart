@@ -100,6 +100,52 @@ class AdminProductCategory {
   }
 }
 
+/// Sales channel nested in admin product payloads (`sales_channels[]`).
+///
+/// Seuls `id` et `name` sont lus par l'app.
+class AdminSalesChannel {
+  const AdminSalesChannel({required this.id, this.name});
+
+  final String id;
+  final String? name;
+
+  factory AdminSalesChannel.fromJson(Map<String, dynamic> json) {
+    return AdminSalesChannel(
+      id: json['id'] as String,
+      name: json['name'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'id': id, if (name != null) 'name': name};
+  }
+}
+
+/// Collection nested in admin product payloads (`collection`).
+class AdminProductCollection {
+  const AdminProductCollection({required this.id, this.title, this.handle});
+
+  final String id;
+  final String? title;
+  final String? handle;
+
+  factory AdminProductCollection.fromJson(Map<String, dynamic> json) {
+    return AdminProductCollection(
+      id: json['id'] as String,
+      title: json['title'] as String?,
+      handle: json['handle'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      if (title != null) 'title': title,
+      if (handle != null) 'handle': handle,
+    };
+  }
+}
+
 /// Product as exposed on the Admin surface (`GET /admin/products`).
 ///
 /// Seul `id` est exigé — sélections `fields` partielles et réponses
@@ -131,6 +177,10 @@ class AdminProduct {
     this.images = const [],
     this.variants = const [],
     this.categories = const [],
+    this.salesChannels = const [],
+    this.collection,
+    this.createdAt,
+    this.updatedAt,
   });
 
   final String id;
@@ -162,9 +212,20 @@ class AdminProduct {
   /// `categories[]` (id/name/handle).
   final List<AdminProductCategory> categories;
 
+  /// `sales_channels[]` — lu par les lignes de price lists.
+  final List<AdminSalesChannel> salesChannels;
+
+  /// `collection` — `title` lu par les lignes de price lists.
+  final AdminProductCollection? collection;
+
+  final String? createdAt;
+  final String? updatedAt;
+
   factory AdminProduct.fromJson(Map<String, dynamic> json) {
     final rawVariants = json['variants'];
     final rawCategories = json['categories'];
+    final rawSalesChannels = json['sales_channels'];
+    final rawCollection = json['collection'];
     final rawImages = json['images'];
     return AdminProduct(
       id: json['id'] as String,
@@ -204,6 +265,19 @@ class AdminProduct {
                 .map(AdminProductCategory.fromJson)
                 .toList()
           : const [],
+      salesChannels: rawSalesChannels is List
+          ? rawSalesChannels
+                .whereType<Map<String, dynamic>>()
+                .where((m) => m['id'] is String)
+                .map(AdminSalesChannel.fromJson)
+                .toList()
+          : const [],
+      collection: rawCollection is Map<String, dynamic> &&
+              rawCollection['id'] is String
+          ? AdminProductCollection.fromJson(rawCollection)
+          : null,
+      createdAt: json['created_at'] as String?,
+      updatedAt: json['updated_at'] as String?,
     );
   }
 
@@ -232,6 +306,10 @@ class AdminProduct {
       'images': images,
       'variants': variants.map((v) => v.toJson()).toList(),
       'categories': categories.map((c) => c.toJson()).toList(),
+      'sales_channels': salesChannels.map((s) => s.toJson()).toList(),
+      if (collection != null) 'collection': collection!.toJson(),
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
     };
   }
 }

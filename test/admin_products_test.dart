@@ -112,13 +112,23 @@ void main() {
       );
 
       final res = await resource.list(
-        const AdminListProductsParams(limit: 15, status: ['published']),
+        const AdminListProductsParams(
+          limit: 20,
+          status: ['published'],
+          priceListId: ['pl_01'],
+        ),
       );
       expect(captured?.method, equals('GET'));
-      expect(captured?.queryParameters['limit'], equals(15));
+      expect(captured?.queryParameters['limit'], equals(20));
       expect(
         captured?.queryParameters['status'],
         equals(['published']),
+      );
+      // Filtres id : forme CSV (`price_list_id=a,b`), acceptée
+      // par le validateur (200 vérifié en live).
+      expect(
+        captured?.queryParameters['price_list_id'],
+        equals('pl_01'),
       );
       expect(res.count, equals(1));
       final product = res.products.single;
